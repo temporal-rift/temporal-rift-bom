@@ -52,4 +52,16 @@ components:
           type: boolean
         optionalFlag:
           type: boolean
-      required: [ requiredCount, requiredTotal, requiredScore, requiredFlag ]
+        counts:
+          type: array
+          items: { type: integer }
+        totals:
+          type: array
+          items: { type: integer, format: int64 }
+        scores:
+          type: array
+          items: { type: number }
+        flags:
+          type: array
+          items: { type: boolean }
+      required: [ requiredCount, requiredTotal, requiredScore, requiredFlag, counts, totals, scores, flags ]

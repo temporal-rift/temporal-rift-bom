@@ -240,7 +240,12 @@ class JavaContractGeneratorTest {
                 .contains("double requiredScore")
                 .contains("Double optionalScore")
                 .contains("boolean requiredFlag")
-                .contains("Boolean optionalFlag");
+                .contains("Boolean optionalFlag")
+                // a type argument cannot be primitive, so required array items are boxed too
+                .contains("List<Integer> counts")
+                .contains("List<Long> totals")
+                .contains("List<Double> scores")
+                .contains("List<Boolean> flags");
 
         compileOrFail(source, "optionalfields", "GeneratedChannelContract");
     }

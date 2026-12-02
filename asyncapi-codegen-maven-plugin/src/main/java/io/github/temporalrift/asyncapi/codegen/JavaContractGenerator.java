@@ -553,9 +553,9 @@ final class JavaContractGenerator {
             case BOOLEAN_TYPE -> required && !isNullable(schema) ? BOOLEAN_TYPE : "Boolean";
             case ARRAY_TYPE -> {
                 // an item present in a list is never itself individually absent, regardless of whether the list
-                // property is required
+                // property is required; a type argument still cannot be primitive, so the item type is boxed
                 String itemsType = javaType(schema.path("items"), effectiveFile, contextName + "Item", true);
-                yield "List<" + itemsType + ">";
+                yield "List<" + boxed(itemsType) + ">";
             }
             case OBJECT_TYPE ->
                 registerRecord(capitalize(refName != null ? refName : contextName), schema, effectiveFile);
@@ -601,6 +601,16 @@ final class JavaContractGenerator {
             return "Instant";
         }
         return JAVA_STRING_TYPE;
+    }
+
+    private static String boxed(String javaType) {
+        return switch (javaType) {
+            case "int" -> "Integer";
+            case "long" -> "Long";
+            case DOUBLE_TYPE -> "Double";
+            case BOOLEAN_TYPE -> "Boolean";
+            default -> javaType;
+        };
     }
 
     private static String integerJavaType(String format, boolean required) {
