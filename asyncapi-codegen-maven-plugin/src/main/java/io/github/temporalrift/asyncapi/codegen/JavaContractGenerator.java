@@ -26,6 +26,12 @@ final class JavaContractGenerator {
     private static final String ARRAY_TYPE = "array";
     private static final String BOOLEAN_TYPE = "boolean";
     private static final String DOUBLE_TYPE = "double";
+    // Wrappers are fully qualified so a generated nested record named Integer, Long, Double or Boolean cannot shadow
+    // them.
+    private static final String INTEGER_WRAPPER = "java.lang.Integer";
+    private static final String LONG_WRAPPER = "java.lang.Long";
+    private static final String DOUBLE_WRAPPER = "java.lang.Double";
+    private static final String BOOLEAN_WRAPPER = "java.lang.Boolean";
     private static final String JAVA_STRING_TYPE = "String";
     private static final String OBJECT_TYPE = "object";
     private static final String PROPERTIES = "properties";
@@ -357,11 +363,11 @@ final class JavaContractGenerator {
 
     private static boolean isNumeric(String javaType) {
         return "int".equals(javaType)
-                || "Integer".equals(javaType)
+                || INTEGER_WRAPPER.equals(javaType)
                 || "long".equals(javaType)
-                || "Long".equals(javaType)
+                || LONG_WRAPPER.equals(javaType)
                 || DOUBLE_TYPE.equals(javaType)
-                || "Double".equals(javaType);
+                || DOUBLE_WRAPPER.equals(javaType);
     }
 
     private boolean requiresCascadeValidation(JsonNode schema, Path schemaFile) {
@@ -549,8 +555,8 @@ final class JavaContractGenerator {
         return switch (type) {
             case "string" -> stringJavaType(schema, format, refName, contextName);
             case "integer" -> integerJavaType(format, required && !isNullable(schema));
-            case "number" -> required && !isNullable(schema) ? DOUBLE_TYPE : "Double";
-            case BOOLEAN_TYPE -> required && !isNullable(schema) ? BOOLEAN_TYPE : "Boolean";
+            case "number" -> required && !isNullable(schema) ? DOUBLE_TYPE : DOUBLE_WRAPPER;
+            case BOOLEAN_TYPE -> required && !isNullable(schema) ? BOOLEAN_TYPE : BOOLEAN_WRAPPER;
             case ARRAY_TYPE -> {
                 // an item present in a list is never itself individually absent, regardless of whether the list
                 // property is required; a type argument still cannot be primitive, so the item type is boxed
@@ -605,19 +611,19 @@ final class JavaContractGenerator {
 
     private static String boxed(String javaType) {
         return switch (javaType) {
-            case "int" -> "Integer";
-            case "long" -> "Long";
-            case DOUBLE_TYPE -> "Double";
-            case BOOLEAN_TYPE -> "Boolean";
+            case "int" -> INTEGER_WRAPPER;
+            case "long" -> LONG_WRAPPER;
+            case DOUBLE_TYPE -> DOUBLE_WRAPPER;
+            case BOOLEAN_TYPE -> BOOLEAN_WRAPPER;
             default -> javaType;
         };
     }
 
     private static String integerJavaType(String format, boolean required) {
         if ("int64".equals(format)) {
-            return required ? "long" : "Long";
+            return required ? "long" : LONG_WRAPPER;
         }
-        return required ? "int" : "Integer";
+        return required ? "int" : INTEGER_WRAPPER;
     }
 
     private String registerEnum(String name, JsonNode schema) {
